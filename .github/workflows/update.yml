@@ -1,7 +1,9 @@
 name: update
 
 on:
-  workflow_dispatch
+  push:
+    branches:
+      - main
 
 jobs:
   trigger-scan:
