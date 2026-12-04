@@ -1,1 +1,27 @@
-
+{
+  "name": "radova-tool",
+  "version": "1.0.0",
+  "description": "Utility tool for Radova organization",
+  "targets": [
+    {
+      "os": "linux",
+      "arch": "x86_64",
+      "format": "tar.zst"
+    },
+    {
+      "os": "linux",
+      "arch": "aarch64",
+      "format": "tar.zst"
+    }
+  ],
+  "build": {
+    "script": "scripts/build.sh",
+    "artifacts": [
+      "dist/*.tar.zst"
+    ]
+  },
+  "publish": {
+    "enabled": true,
+    "destination": "github-release"
+  }
+}
