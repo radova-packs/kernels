@@ -1,0 +1,28 @@
+name: Update
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  trigger-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger packers to scan
+        env:
+          GH_TOKEN: ${{ secrets.PACK_TOKEN }}
+          TARGET_OWNER: radova-packs
+          TARGET_REPO: packers
+          WORKFLOW_FILE: scan.yml
+          SCAN_ORG: radova-packs
+        run: |
+          set -euo pipefail
+
+          if ! command -v gh >/dev/null 2>&1; then
+            sudo apt-get update && sudo apt-get install -y gh
+          fi
+
+          gh workflow run "${WORKFLOW_FILE}" \
+            --repo "${TARGET_OWNER}/${TARGET_REPO}" \
+            -f org_name="${SCAN_ORG}"
