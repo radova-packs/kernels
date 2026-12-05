@@ -1,3 +1,3 @@
 #!/bin/bash
 
-echi 'I am Loaded'
+echo 'I am Loaded'
