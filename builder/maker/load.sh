@@ -7,7 +7,7 @@ pacman -S --noconfirm bc cpio gettext initramfs libelf pahole perl python tar xz
 su - builder -c "git clone --depth=1 https://github.com/Frogging-Family/linux-tkg.git
 
 # Generate external build configuration for Linux Radova (BORE scheduler, Zen 1 target)
-cat << 'EOF' > /home/builder/performa.cfg
+cat << 'EOF' > /home/builder/radova.cfg
 _distro=\"Arch\"
 _custom_pkgbase=\"linux-radova\"
 _cpusched=\"bore\"
@@ -22,7 +22,7 @@ _NUKR=\"true\"
 EOF
 
 # Apply CIS Benchmark kernel configuration fragment to disable legacy filesystems and attack surfaces
-cat << 'EOF' > /home/builder/linux-tkg/security.myfrag
+cat << 'EOF' > /home/builder/linux-tkg/cis.myfrag
 CONFIG_CRAMFS=n
 CONFIG_VXFS_FS=n
 CONFIG_JFFS2_FS=n
