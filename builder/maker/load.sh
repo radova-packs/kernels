@@ -39,7 +39,7 @@ EOF
 "
 
 # Execute unattended package build using default interactive prompts
-su - builder -c "cd linux-tkg yes  yes '' | _EXT_CONFIG_PATH=/home/builder/performa.cfg makepkg -s --noconfirm"
+su - builder -c "cd linux-tkg && yes '' | _EXT_CONFIG_PATH=/home/builder/performa.cfg makepkg -s --noconfirm"
 
 
 mkdir -p ./repo ./archive
