@@ -1,7 +1,7 @@
 {
-  "name": "radova-tool",
-  "version": "1.0.0",
-  "description": "Utility tool for Radova organization",
+  "name": "linux-radova",
+  "repo": "1.0.0",
+  "description": "Linux Kernel With Radova Flavors",
   "targets": [
     {
       "os": "linux",
@@ -14,7 +14,7 @@
       "format": "tar.zst"
     }
   ],
-  "build": {
+  "builder": {
     "script": "scripts/build.sh",
     "artifacts": [
       "dist/*.tar.zst"
@@ -23,5 +23,14 @@
   "publish": {
     "enabled": true,
     "destination": "github-release"
+  },
+  "configs": {
+      "config/hyprland.lua": "/usr/share/hypr/hyprland.lua",
+      "usr/lib/systemd/user/hyprland.service": "usr/lib/systemd/user/hyprland.service"
+  },
+  "assets": {
+      "assets/wall-0.png": "/usr/share/hypr/wall-0.png",
+      "assets/wall-1.png": "/usr/share/hypr/wall-1.png",
+      "assets/wall-2.png": "/usr/share/hypr/wall-2.png"
   }
 }
