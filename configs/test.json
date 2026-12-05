@@ -1,0 +1,31 @@
+{
+    "name": "app-name",
+    "desc": "app description",
+    "kind": "make, pack, sync, appimage",
+    "source": {
+        "mode": "main, aur, aur-bin, source, appimage",
+        "name": "0ad",
+        "type": "extra",
+        "repo": "https://gitlab.archlinux.org/archlinux/packaging/packages/0ad",
+        "file": "",
+        "sign": ""
+    },
+    "publish": {
+        "group": "core, extra",
+        "distro": "name",
+        "enabled": true,
+        "hosting": "self"
+    },
+    "patched": {
+        "config/example-1.conf": "/usr/share/example/conf-1.conf",
+        "config/example-2.conf": "/usr/share/example/conf-2.conf"
+    },
+    "configs": {
+        "config/example-1.conf": "/usr/share/example/conf-1.conf",
+        "config/example-2.conf": "/usr/share/example/conf-2.conf"
+    },
+    "assets": {
+        "assets/example-1.png": "/usr/share/background/example-1.png",
+        "assets/example-2.png": "/usr/share/background/example-2.png"
+    }
+}

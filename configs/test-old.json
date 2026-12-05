@@ -1,25 +1,6 @@
 {
   "name": "linux-radova",
-  "repo": "1.0.0",
   "description": "Linux Kernel With Radova Flavors",
-  "targets": [
-    {
-      "os": "linux",
-      "arch": "x86_64",
-      "format": "tar.zst"
-    },
-    {
-      "os": "linux",
-      "arch": "aarch64",
-      "format": "tar.zst"
-    }
-  ],
-  "builder": {
-    "script": "scripts/build.sh",
-    "artifacts": [
-      "dist/*.tar.zst"
-    ]
-  },
   "publish": {
     "enabled": true,
     "destination": "github-release"
