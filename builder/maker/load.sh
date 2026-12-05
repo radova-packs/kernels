@@ -13,7 +13,7 @@ cat << 'EOF' > /home/builder/radova.cfg
 _distro="Arch"
 _custom_pkgbase="linux-radova"
 _cpusched="bore"
-_processor_opt="generic"
+_processor_opt="x86-64"
 _timer_freq="500"
 _default_cpu_gov="schedutil"
 _glitched_base="false"
