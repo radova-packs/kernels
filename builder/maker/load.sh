@@ -1,3 +1,5 @@
 #!/bin/bash
 
-uname -a
+cat /etc/os-release
+pacman --version
+makepkg --version
