@@ -4,7 +4,8 @@ set -euo pipefail
 # 1. Install toolchain, compression utilities, and kernel build dependencies
 pacman -Syu --noconfirm bc cpio gettext initramfs libelf pahole perl python tar xz zstd schedtool github-cli sudo
 
-# 2. Shallow clone upstream Linux-TKG as builder
+# 2. Pastikan direktori kerja bersih lalu shallow clone upstream Linux-TKG sebagai builder
+rm -rf /home/builder/linux-tkg /home/builder/radova.cfg
 su - builder -c "git clone --depth=1 https://github.com/Frogging-Family/linux-tkg.git /home/builder/linux-tkg"
 
 # 3. Generate external build configuration for Linux Radova (BORE scheduler)
@@ -19,6 +20,7 @@ _glitched_base="false"
 _modprobeddb="false"
 _menucfg="false"
 _user_patches="false"
+_custom_config="true"
 _NUKR="true"
 EOF
 
@@ -40,17 +42,16 @@ EOF
 
 chown -R builder:builder /home/builder/radova.cfg /home/builder/linux-tkg
 
-# 5. Execute unattended package build as builder
+# 5. Execute unattended package build as builder (hindari `yes |` agar tidak memicu SIGPIPE 141)
 su - builder -c "
   set -euo pipefail
   cd /home/builder/linux-tkg
-  yes '' | _EXT_CONFIG_PATH=/home/builder/radova.cfg makepkg -s --noconfirm
+  _EXT_CONFIG_PATH=/home/builder/radova.cfg makepkg -s --noconfirm
 "
 
+# 6. Siapkan folder staging dan repository
 mkdir -p ./repo ./archive
-
-# Stage newly built artifacts separately for the immutable versioned archive
-cp /home/builder/linux-tkg/*.pkg.tar.zst ./archive/
+cp -v /home/builder/linux-tkg/*.pkg.tar.zst ./archive/
 
 # Download existing assets from 'latest' release to preserve other kernel variants
 gh release download latest --dir ./repo --clobber || true
@@ -59,13 +60,32 @@ gh release download latest --dir ./repo --clobber || true
 rm -f ./repo/linux-radova-*.pkg.tar.zst
 
 # Copy newly compiled linux-radova packages into merged repository directory
-cp ./archive/*.pkg.tar.zst ./repo/
+cp -v ./archive/*.pkg.tar.zst ./repo/
 
+# 7. Parse versi paket dan regenerate Pacman repository index (bebas SIGPIPE / exit 141)
 (
   cd ./repo
-  PKG_FILE=$(ls linux-radova-[0-9]*.pkg.tar.zst | grep -v -- '-headers-' | head -n 1)
+
+  PKG_FILE=""
+  for f in linux-radova-[0-9]*.pkg.tar.zst; do
+    [ -e "$f" ] || continue
+    case "$f" in
+      *-headers-*|*-docs-*|*-dbg-*) continue ;;
+      *) PKG_FILE="$f"; break ;;
+    esac
+  done
+
+  if [ -z "$PKG_FILE" ]; then
+    echo "Error: main kernel package linux-radova-*.pkg.tar.zst not found in ./repo" >&2
+    exit 1
+  fi
+
   PKG_VER=$(echo "$PKG_FILE" | sed -E 's/^linux-radova-(.*)-(x86_64|any)\.pkg\.tar\.zst$/\1/')
-  echo "version=linux-radova-v${PKG_VER}" >> "${GITHUB_OUTPUT:-/dev/stdout}"
+  echo "Detected package: ${PKG_FILE} (version: ${PKG_VER})"
+
+  if [ -n "${GITHUB_OUTPUT:-}" ]; then
+    echo "version=linux-radova-v${PKG_VER}" >> "$GITHUB_OUTPUT"
+  fi
 
   rm -f radova-core.db* radova-kernel.files*
   repo-add radova-core.db.tar.gz ./*.pkg.tar.zst
@@ -73,3 +93,5 @@ cp ./archive/*.pkg.tar.zst ./repo/
   cp radova-core.db.tar.gz radova-kernel.db
   cp radova-kernel.files.tar.gz radova-kernel.files
 )
+
+echo "Build and repository indexing finished successfully."
