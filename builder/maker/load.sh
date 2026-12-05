@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+
+return 
+
 # 1. Install toolchain, compression utilities, and kernel build dependencies
 pacman -Syu --noconfirm bc cpio gettext initramfs libelf pahole perl python tar xz zstd schedtool github-cli sudo
 

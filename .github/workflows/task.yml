@@ -1,0 +1,20 @@
+name: update
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      org_name:
+        description: "Input Organization Name"
+        required: false
+        type: string
+
+jobs:
+  call-scan:
+    uses: radova-packs/packers/.github/workflows/scan.yml@main
+    with:
+      org_name: ${{ inputs.org_name || 'radova-packs' }}
+    secrets:
+      PACK_TOKEN: ${{ secrets.PACK_TOKEN }}
